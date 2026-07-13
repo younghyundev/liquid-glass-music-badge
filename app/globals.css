@@ -31,6 +31,10 @@
   --glass-border: rgba(255, 255, 255, 0.12);
   --glass-highlight: rgba(255, 255, 255, 0.18);
 
+  /* --- Easing (emil-design-eng: custom curves) --- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
   /* --- Shadows (beautiful-shadows) --- */
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06);
   --shadow-md: 0 2px 4px rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.12), 0 20px 48px rgba(0,0,0,0.16);
@@ -401,15 +405,17 @@ code {
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   vertical-align: middle;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 160ms var(--ease-out);
 }
 
-.lp-glassBtn:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .lp-glassBtn:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .lp-glassBtn:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(0) scale(0.97);
 }
 
 .lp-glassBtn:focus-visible {
@@ -565,11 +571,13 @@ code {
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
-  transition: background 0.3s ease;
+  transition: background 200ms var(--ease-out);
 }
 
-.lp-featureCard:hover {
-  background: rgba(22, 18, 34, 0.72);
+@media (hover: hover) and (pointer: fine) {
+  .lp-featureCard:hover {
+    background: rgba(22, 18, 34, 0.72);
+  }
 }
 
 .lp-featureIndex {
@@ -652,12 +660,14 @@ code {
   font-family: var(--font-sans);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 200ms var(--ease-out), background 200ms var(--ease-out), transform 160ms var(--ease-out);
 }
 
-.lp-chip:hover {
-  border-color: rgba(255, 255, 255, 0.24);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .lp-chip:hover {
+    border-color: rgba(255, 255, 255, 0.24);
+    transform: translateY(-2px);
+  }
 }
 
 .lp-chip.is-active {
@@ -744,7 +754,7 @@ code {
   background: radial-gradient(circle at 50% 50%, var(--lp-accent, #b994ff) 0%, transparent 60%);
   opacity: 0.14;
   filter: blur(60px);
-  transition: opacity 0.5s ease;
+  transition: opacity 300ms var(--ease-out);
 }
 
 @keyframes lp-fadeIn {
@@ -872,7 +882,7 @@ code {
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(20px) saturate(1.15);
   -webkit-backdrop-filter: blur(20px) saturate(1.15);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+  transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
   /* entrance driven by GSAP ScrollTrigger */
 }
 
@@ -891,8 +901,10 @@ code {
   pointer-events: none;
 }
 
-.lp-step:hover {
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .lp-step:hover {
+    transform: translateY(-4px);
+  }
 }
 
 .lp-stepNumber {
@@ -992,8 +1004,10 @@ code {
   transition: color 0.2s ease;
 }
 
-.lp-footer a:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .lp-footer a:hover {
+    color: var(--ink);
+  }
 }
 
 /* ==========================================================================

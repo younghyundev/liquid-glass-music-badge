@@ -101,41 +101,41 @@ function Hero() {
       // eyebrow
       tl.fromTo(
         ".lp-eyebrow",
-        { opacity: 0, y: 20, filter: "blur(8px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8 },
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.6 },
         0.1
       );
 
-      // title lines — masked reveal style
+      // title lines — staggered reveal
       tl.fromTo(
         ".lp-titleLine",
-        { opacity: 0, y: 40, filter: "blur(6px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 1, stagger: 0.12 },
+        { opacity: 0, y: 36 },
+        { opacity: 1, y: 0, duration: 0.7, stagger: 0.1 },
         0.2
       );
 
       // subtitle
       tl.fromTo(
         ".lp-heroText",
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.9 },
-        0.6
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.65 },
+        0.55
       );
 
       // CTA buttons
       tl.fromTo(
         ".lp-heroActions",
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.8 },
-        0.75
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.6 },
+        0.7
       );
 
       // stats
       tl.fromTo(
         ".lp-stats > div",
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.6, stagger: 0.06 },
-        0.9
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.05 },
+        0.85
       );
     }, sectionRef);
 
@@ -225,12 +225,11 @@ function FeatureBand() {
       // whole band entrance
       gsap.fromTo(
         ref.current,
-        { opacity: 0, y: 40, filter: "blur(8px)" },
+        { opacity: 0, y: 32 },
         {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
-          duration: 1,
+          duration: 0.75,
           ease: "power3.out",
           scrollTrigger: {
             trigger: ref.current,
@@ -311,9 +310,9 @@ function Showcase() {
       // header
       gsap.fromTo(
         ".lp-showcaseHeader",
-        { opacity: 0, y: 30 },
+        { opacity: 0, y: 24 },
         {
-          opacity: 1, y: 0, duration: 0.9, ease: "power3.out",
+          opacity: 1, y: 0, duration: 0.7, ease: "power3.out",
           scrollTrigger: { trigger: ref.current, start: "top 80%", once: true },
         }
       );
@@ -321,9 +320,9 @@ function Showcase() {
       // chips stagger
       gsap.fromTo(
         ".lp-chip",
-        { opacity: 0, y: 16, scale: 0.95 },
+        { opacity: 0, y: 12, scale: 0.96 },
         {
-          opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.06, ease: "power3.out",
+          opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.05, ease: "power3.out",
           scrollTrigger: { trigger: ".lp-trackChips", start: "top 85%", once: true },
         }
       );
@@ -331,9 +330,9 @@ function Showcase() {
       // stage
       gsap.fromTo(
         ".lp-showcaseStage",
-        { opacity: 0, y: 40, filter: "blur(6px)" },
+        { opacity: 0, y: 32 },
         {
-          opacity: 1, y: 0, filter: "blur(0px)", duration: 1.1, ease: "power3.out",
+          opacity: 1, y: 0, duration: 0.8, ease: "power3.out",
           scrollTrigger: { trigger: ".lp-showcaseStage", start: "top 82%", once: true },
         }
       );
@@ -481,27 +480,26 @@ function HowItWorks() {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
-      // header masked reveal
+      // header
       gsap.fromTo(
         ".lp-stepsHeader",
-        { opacity: 0, y: 30 },
+        { opacity: 0, y: 24 },
         {
-          opacity: 1, y: 0, duration: 0.9, ease: "power3.out",
+          opacity: 1, y: 0, duration: 0.7, ease: "power3.out",
           scrollTrigger: { trigger: ref.current, start: "top 80%", once: true },
         }
       );
 
-      // step cards stagger with scale
+      // step cards stagger
       gsap.fromTo(
         ".lp-step",
-        { opacity: 0, y: 36, scale: 0.96, filter: "blur(4px)" },
+        { opacity: 0, y: 28, scale: 0.97 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          filter: "blur(0px)",
-          duration: 0.85,
-          stagger: 0.12,
+          duration: 0.65,
+          stagger: 0.08,
           ease: "power3.out",
           scrollTrigger: { trigger: ".lp-stepsGrid", start: "top 82%", once: true },
         }
@@ -542,13 +540,12 @@ function CtaBanner() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ref.current,
-        { opacity: 0, y: 40, scale: 0.97, filter: "blur(6px)" },
+        { opacity: 0, y: 32, scale: 0.98 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          filter: "blur(0px)",
-          duration: 1,
+          duration: 0.75,
           ease: "power3.out",
           scrollTrigger: { trigger: ref.current, start: "top 82%", once: true },
         }
