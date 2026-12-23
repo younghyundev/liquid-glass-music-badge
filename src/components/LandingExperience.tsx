@@ -21,15 +21,15 @@ const MARQUEE_ITEMS = [
   "SVG output",
   "No JavaScript",
   "README compatible",
-  "Edge-rendered",
+  "Server-rendered",
   "YouTube metadata",
   "Liquid glass",
   "Animated visualizer",
   "One-click embed",
   "Custom overrides",
-  "Sub-second render",
+  "5-minute cache",
   "920 × 424 px",
-  "Zero dependencies",
+  "Self-contained SVG",
 ];
 
 /* ========================================================================

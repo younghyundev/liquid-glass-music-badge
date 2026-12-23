@@ -134,3 +134,23 @@ test("draws the controls bare, without glass shapes behind them", () => {
   assert.doesNotMatch(svg, /class="lens"/);
   assert.equal(svg.match(/filter="url\(#iconShadow\)"/g)?.length, 5);
 });
+
+const stillCopies = (svg: string) => [...svg.matchAll(/<g class="still">([\s\S]*?)<\/g>/g)].map((match) => match[1]);
+
+test("offers a still copy of everything that moves for reduced motion", () => {
+  const svg = renderPlayerSvg({ title: "A Rather Long Title That Has To Scroll", artist: "x" });
+  const [title, bars] = stillCopies(svg);
+
+  assert.match(svg, /\.still \{ display: none; \}/);
+  assert.match(svg, /reduce\) \{ \.moving \{ display: none; \} \.still \{ display: inline; \} \}/);
+  assert.match(title, /class="title">A Rather Long[^<]*\.\.\.</);
+  assert.equal(bars.match(/<rect/g)?.length, 5);
+  assert.doesNotMatch(title + bars, /<animate/);
+  // Nothing may animate outside the group that reduced motion hides.
+  const outside = svg.replace(/<g class="moving">[\s\S]*?<g class="still">/g, "");
+  assert.doesNotMatch(outside, /<animate/);
+});
+
+test("needs no still copy of a title that already fits", () => {
+  assert.equal(stillCopies(renderPlayerSvg({ title: "Short", artist: "x" })).length, 1);
+});
