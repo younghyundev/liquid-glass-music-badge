@@ -1033,6 +1033,26 @@ input::placeholder {
   color: rgba(247, 245, 255, 0.36);
 }
 
+input[aria-invalid="true"],
+input[aria-invalid="true"]:focus {
+  border-color: #ff9db0;
+}
+
+.fieldError {
+  margin: 8px 0 0;
+  color: #ffb3c1;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.formStatus {
+  min-height: 20px;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
 input:focus {
   border-color: rgba(185, 148, 255, 0.5);
   box-shadow: 0 0 0 3px rgba(185, 148, 255, 0.14);

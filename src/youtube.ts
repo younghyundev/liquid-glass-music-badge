@@ -9,6 +9,8 @@ export type YouTubeMetadata = {
   artist: string;
   thumbnail: string | null;
   videoId: string | null;
+  /** True when the lookup failed in a way that a later try may fix. */
+  temporary: boolean;
 };
 
 export type MetadataQuery = {
@@ -80,12 +82,13 @@ export async function fetchYouTubeMetadata(
       title: "YouTube Track",
       artist: "Unknown Artist",
       thumbnail: null,
-      videoId: null
+      videoId: null,
+      temporary: false
     };
   }
 
   if (typeof fetchImpl !== "function") {
-    return fallbackMetadata(videoId);
+    return fallbackMetadata(videoId, true);
   }
 
   const controller = new AbortController();
@@ -99,18 +102,21 @@ export async function fetchYouTubeMetadata(
       }
     });
 
-    if (!response.ok) return fallbackMetadata(videoId);
+    if (!response.ok) return fallbackMetadata(videoId, isTemporaryStatus(response.status));
 
     const data = (await response.json()) as OEmbedResponse;
+    const title = cleanText(data.title);
+    const artist = cleanText(data.author_name);
     return {
       ok: true,
-      title: cleanText(data.title) || "YouTube Track",
-      artist: cleanText(data.author_name) || "Unknown Artist",
+      title: title || "YouTube Track",
+      artist: artist || "Unknown Artist",
       thumbnail: thumbnailUrl(videoId),
-      videoId
+      videoId,
+      temporary: !title || !artist
     };
   } catch {
-    return fallbackMetadata(videoId);
+    return fallbackMetadata(videoId, true);
   } finally {
     clearTimeout(timeout);
   }
@@ -128,13 +134,19 @@ export function metadataFromQuery(searchParams: URLSearchParams): MetadataQuery 
   };
 }
 
-function fallbackMetadata(videoId: string): YouTubeMetadata {
+/** Rate limits and server errors pass; a missing or private video does not. */
+export function isTemporaryStatus(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500;
+}
+
+function fallbackMetadata(videoId: string, temporary: boolean): YouTubeMetadata {
   return {
     ok: false,
     title: "YouTube Track",
     artist: "Unknown Artist",
     thumbnail: thumbnailUrl(videoId),
-    videoId
+    videoId,
+    temporary
   };
 }
 
