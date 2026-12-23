@@ -1,0 +1,184 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import {
+  FLYING_ICONS,
+  PERSPECTIVE,
+  iconTransform,
+  stepIcon,
+  targetPosition,
+  type IconState
+} from "../flying-icons";
+import styles from "./FlyingIconStage.module.css";
+
+const IDLE_SPREAD = 1;
+const FOLLOW_SPREAD = 0.46;
+const CARD_TILT_DEGREES = 14;
+const REST = { x: 0, y: 0, z: 0 };
+
+/** Music icons that fly in 3D and chase the pointer behind `children`. */
+export default function FlyingIconStage({ children }: { children: ReactNode }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const iconRefs = useRef<(HTMLImageElement | null)[]>([]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let stop = () => {};
+    const restart = () => {
+      stop();
+      stop = reducedMotion.matches ? showStill() : fly();
+    };
+
+    restart();
+    stage.dataset.ready = "true";
+    reducedMotion.addEventListener("change", restart);
+    return () => {
+      reducedMotion.removeEventListener("change", restart);
+      stop();
+    };
+
+    function viewport() {
+      return { width: stage!.clientWidth || 1, height: stage!.clientHeight || 1 };
+    }
+
+    // Measured every frame: scrolling moves the stage under a still pointer.
+    function pointerOnStage(pointer: { x: number; y: number } | null) {
+      if (!pointer) return null;
+      const box = stage!.getBoundingClientRect();
+      if (pointer.y < box.top || pointer.y > box.bottom) return null;
+      return { x: pointer.x - box.left - box.width / 2, y: pointer.y - box.top - box.height / 2 };
+    }
+
+    function draw(states: IconState[], time: number) {
+      states.forEach((state, index) => {
+        const node = iconRefs.current[index];
+        if (!node) return;
+        node.style.transform = iconTransform(FLYING_ICONS[index], state, time);
+        // The clipped sky is not a preserve-3d context, so depth has to be ordered by hand.
+        node.style.zIndex = String(Math.round(PERSPECTIVE + state.position.z));
+      });
+    }
+
+    function tiltCard(x: number, y: number) {
+      stage!.style.setProperty("--tilt-x", `${(-y * CARD_TILT_DEGREES).toFixed(2)}deg`);
+      stage!.style.setProperty("--tilt-y", `${(x * CARD_TILT_DEGREES).toFixed(2)}deg`);
+    }
+
+    function showStill() {
+      const place = () =>
+        draw(
+          FLYING_ICONS.map((icon) => ({
+            position: targetPosition(icon, REST, IDLE_SPREAD, 0, viewport()),
+            velocity: REST
+          })),
+          0
+        );
+      place();
+      tiltCard(0, 0);
+      window.addEventListener("resize", place);
+      return () => window.removeEventListener("resize", place);
+    }
+
+    function fly() {
+      let pointer: { x: number; y: number } | null = null;
+      let spread = IDLE_SPREAD;
+      let tilt = { x: 0, y: 0 };
+      let last = performance.now();
+      let time = 0;
+      let states: IconState[] = FLYING_ICONS.map((icon) => ({
+        position: targetPosition(icon, REST, IDLE_SPREAD, 0, viewport()),
+        velocity: REST
+      }));
+
+      draw(states, 0);
+
+      const onMove = (event: PointerEvent) => {
+        pointer = { x: event.clientX, y: event.clientY };
+      };
+      const onLeave = () => {
+        pointer = null;
+      };
+      const onUp = (event: PointerEvent) => {
+        if (event.pointerType !== "mouse") pointer = null;
+      };
+
+      const tick = (now: number) => {
+        // A frame timestamp can predate the performance.now() taken on wake-up.
+        const seconds = Math.min(Math.max((now - last) / 1000, 0), 1 / 30);
+        last = now;
+        time += seconds;
+
+        const size = viewport();
+        const ease = 1 - Math.exp(-seconds * 2);
+        const follow = pointerOnStage(pointer);
+        const center = follow ?? {
+          x: Math.sin(time * 0.35) * size.width * 0.05,
+          y: Math.cos(time * 0.28) * size.height * 0.05
+        };
+        spread += ((follow ? FOLLOW_SPREAD : IDLE_SPREAD) - spread) * ease;
+        tilt = {
+          x: tilt.x + ((center.x / size.width) * 2 - tilt.x) * ease,
+          y: tilt.y + ((center.y / size.height) * 2 - tilt.y) * ease
+        };
+
+        states = states.map((state, index) => {
+          const icon = FLYING_ICONS[index];
+          return stepIcon(state, targetPosition(icon, center, spread, time, size), icon.stiffness, seconds);
+        });
+        draw(states, time);
+        tiltCard(tilt.x, tilt.y);
+        frame = requestAnimationFrame(tick);
+      };
+
+      let frame = 0;
+      const visibility = new IntersectionObserver((entries) => {
+        cancelAnimationFrame(frame);
+        // A fast scroll can queue several entries; only the latest one is true now.
+        if (!entries[entries.length - 1].isIntersecting) return;
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      });
+      visibility.observe(stage!);
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onLeave);
+      document.documentElement.addEventListener("pointerleave", onLeave);
+      return () => {
+        visibility.disconnect();
+        cancelAnimationFrame(frame);
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onLeave);
+        document.documentElement.removeEventListener("pointerleave", onLeave);
+      };
+    }
+  }, []);
+
+  return (
+    <div ref={stageRef} className={styles.stage}>
+      <div className={styles.sky} style={{ perspective: `${PERSPECTIVE}px` }} aria-hidden="true">
+        {FLYING_ICONS.map((icon, index) => (
+          <img
+            key={icon.name}
+            ref={(node) => {
+              iconRefs.current[index] = node;
+            }}
+            className={styles.icon}
+            src={`/icons3d/${icon.name}.webp`}
+            alt=""
+            width={icon.size}
+            height={icon.size}
+            draggable={false}
+            style={{
+              margin: `${-icon.size / 2}px 0 0 ${-icon.size / 2}px`,
+              filter: icon.depth < -180 ? "blur(2px) brightness(0.7)" : undefined
+            }}
+          />
+        ))}
+      </div>
+      <div className={styles.content}>{children}</div>
+    </div>
+  );
+}

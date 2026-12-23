@@ -243,33 +243,6 @@ code {
    Hero
    ========================================================================== */
 
-.lp-hero {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  width: min(var(--container-max), calc(100vw - 48px));
-  margin: 0 auto;
-  padding: 140px 0 80px;
-  text-align: center;
-}
-
-.lp-heroSolo .lp-heroInner {
-  display: grid;
-  gap: 0;
-  justify-items: center;
-}
-
-.lp-heroSolo .lp-heroText,
-.lp-heroSolo .lp-heroActions,
-.lp-heroSolo .lp-stats {
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.lp-heroSolo .lp-stats {
-  justify-content: center;
-}
-
 /* --- Eyebrow pill --- */
 
 .lp-eyebrow {
@@ -291,73 +264,7 @@ code {
   text-transform: uppercase;
 }
 
-.lp-pulseDot {
-  position: relative;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #7fffaf;
-  box-shadow: 0 0 10px rgba(127, 255, 175, 0.7);
-}
-
-.lp-pulseDot::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(127, 255, 175, 0.35);
-  animation: lp-pulse 2.4s ease-out infinite;
-}
-
-@keyframes lp-pulse {
-  0% { transform: scale(0.6); opacity: 0.8; }
-  100% { transform: scale(1.8); opacity: 0; }
-}
-
 /* --- Hero title (staggered-word-reveal skill) --- */
-
-.lp-heroTitle {
-  margin: 0 0 28px;
-  max-width: 14ch;
-  font-size: clamp(52px, 7.8vw, 120px);
-  font-weight: 800;
-  line-height: 0.92;
-  letter-spacing: -0.03em;
-}
-
-.lp-titleLine {
-  display: block;
-  /* entrance driven by GSAP timeline */
-}
-
-.lp-titleLine-2 {
-  background: linear-gradient(95deg, #f7f5ff 0%, #b994ff 55%, #ffd1a3 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.lp-titleLine-3 {
-  color: var(--soft);
-  font-weight: 600;
-}
-
-.lp-heroText {
-  max-width: 34rem;
-  margin: 0 0 36px;
-  color: var(--muted);
-  font-size: clamp(16px, 1.5vw, 19px);
-  font-weight: 400;
-  line-height: 1.6;
-}
-
-.lp-heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 48px;
-  justify-content: center;
-}
 
 /* ==========================================================================
    Liquid glass package hooks
@@ -448,37 +355,6 @@ code {
 }
 
 /* --- Stats row --- */
-
-.lp-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 32px;
-  margin: 0;
-  padding-top: 32px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.lp-stats > div {
-  display: grid;
-  gap: 6px;
-}
-
-.lp-stats dt {
-  color: var(--soft);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.10em;
-  text-transform: uppercase;
-}
-
-.lp-stats dd {
-  margin: 0;
-  color: var(--ink);
-  font-size: 20px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
 
 /* ==========================================================================
    Marquee band (marquee-loop skill)
@@ -1202,10 +1078,6 @@ pre {
 }
 
 @media (max-width: 1180px) {
-  .lp-hero {
-    padding: 100px 0 40px;
-  }
-
   .lp-showcaseStage {
     grid-template-columns: 1fr;
   }
@@ -1236,19 +1108,6 @@ pre {
 }
 
 @media (max-width: 560px) {
-  .lp-hero {
-    width: min(100vw - 20px, 1440px);
-    padding: 72px 0 32px;
-  }
-
-  .lp-heroTitle {
-    font-size: 48px;
-  }
-
-  .lp-heroText {
-    font-size: 16px;
-  }
-
   .lp-featureBand {
     width: min(100vw - 20px, var(--container-max));
     margin: 0 auto 56px;
@@ -1266,14 +1125,6 @@ pre {
 
   .lp-showcasePreview::before {
     border-radius: 20px;
-  }
-
-  .lp-stats {
-    gap: 18px;
-  }
-
-  .lp-stats dd {
-    font-size: 18px;
   }
 
   .shell {
@@ -1302,7 +1153,6 @@ pre {
 
 @media (prefers-reduced-motion: reduce) {
   .lp-orb,
-  .lp-titleLine,
   .lp-step,
   .lp-reveal {
     animation: none !important;

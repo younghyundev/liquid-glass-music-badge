@@ -26,10 +26,17 @@ export const PLAYER_STYLE = {
     mode: "standard" as const
   },
   svgGlass: {
-    displacementScale: 4,
-    turbulenceBaseFrequency: "0.002 0.005",
+    displacementScale: 90,
+    turbulenceBaseFrequency: "0.006 0.012",
     turbulenceOctaves: 1,
-    turbulenceSeed: 12
+    turbulenceSeed: 12,
+    backdropBlur: 34,
+    backdropSaturation: 1.7,
+    scrimOpacity: 0.68,
+    rimWidth: 30,
+    rimBlur: 10,
+    rimSaturation: 1.8,
+    rimScrimOpacity: 0.34
   },
   card: {
     width: 920,
@@ -44,8 +51,9 @@ export const PLAYER_STYLE = {
     shadow: "0 34px 88px rgba(0, 0, 0, 0.46), 0 1px 0 rgba(255, 255, 255, 0.18) inset"
   },
   colors: {
+    cardBase: "#15121a",
     text: "#ffffff",
-    muted: "rgba(255, 255, 255, 0.64)",
+    muted: "rgba(255, 255, 255, 0.78)",
     progressTrack: "rgba(255, 255, 255, 0.22)",
     progressFillStart: "#f7f4fb",
     progressFillEnd: "#ddd7e6"
@@ -72,6 +80,7 @@ export const PLAYER_STYLE = {
     artist: {
       x: 236,
       y: 178,
+      maxWidth: 646,
       size: 38,
       weight: 500,
       lineHeight: 1.05,
@@ -91,7 +100,8 @@ export const PLAYER_STYLE = {
     fillWidth: 263,
     currentTimeX: 50,
     timeY: 285,
-    remainingTimeX: 796
+    remainingTimeX: 796,
+    knob: { width: 46, height: 30 }
   },
   controls: {
     shuffle: { x: 72, y: 334, width: 44, height: 34, tone: "quiet" },
@@ -100,6 +110,11 @@ export const PLAYER_STYLE = {
     next: { x: 583, y: 323, width: 58, height: 61, tone: "standard" },
     repeat: { x: 804, y: 334, width: 46, height: 34, tone: "quiet" }
   } satisfies Record<ControlName, ControlBox>,
+  lenses: [
+    { x: 54, y: 311, width: 80, height: 80, radius: 40 },
+    { x: 240, y: 307, width: 440, height: 88, radius: 44 },
+    { x: 787, y: 311, width: 80, height: 80, radius: 40 }
+  ],
   visualizer: {
     x: 802,
     y: 84,

@@ -1,13 +1,14 @@
 import { CONTROL_ICON_DATA_URIS } from "./control-icons";
 import { INTER_LATIN_WOFF2_DATA_URI } from "./embedded-fonts";
 import { PLAYER_DEFAULTS, PLAYER_STYLE, type ControlBox, type ControlName } from "./player-style";
-import { thumbnailUrl } from "./youtube";
+import { GLASS_CSS, renderCardGlass, renderGlassDefs, renderLens } from "./svg-glass";
+import { stripXmlForbiddenChars, xmlAttr, xmlText } from "./text";
 
 type PlayerSvgMetadata = {
   title?: string | null;
   artist?: string | null;
+  /** Data URI only: an SVG shown through <img> cannot load external images. */
   thumbnail?: string | null;
-  videoId?: string | null;
 };
 
 type SvgText = {
@@ -16,76 +17,36 @@ type SvgText = {
 };
 
 export function renderPlayerSvg(metadata: PlayerSvgMetadata): string {
-  const cover = metadata.thumbnail || thumbnailUrl(metadata.videoId) || "";
+  const cover = metadata.thumbnail || "";
   const text = {
-    title: truncate(metadata.title || PLAYER_DEFAULTS.title, 92),
-    artist: truncate(metadata.artist || PLAYER_DEFAULTS.artist, 28)
+    title: truncate(clean(metadata.title) || PLAYER_DEFAULTS.title, 92),
+    artist: fitArtist(clean(metadata.artist) || PLAYER_DEFAULTS.artist)
   };
   const { card } = PLAYER_STYLE;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${card.width}" height="${card.height}" viewBox="0 0 ${card.width} ${card.height}" role="img" aria-label="${xmlAttr(text.title)} by ${xmlAttr(text.artist)}">
-  ${renderDefs()}
+  ${renderDefs(cover)}
 
-  <g filter="url(#softShadow)">
-    <g clip-path="url(#cardClip)">
-      ${renderCardBackground()}
+  <g clip-path="url(#cardClip)">
+      ${renderCardGlass()}
       ${renderArtwork(cover)}
       ${renderMetadata(text)}
       ${renderProgress()}
       ${renderControls()}
-    </g>
   </g>
 </svg>`;
 }
 
-function renderDefs(): string {
-  const { card, colors, art, typography, svgGlass } = PLAYER_STYLE;
+function renderDefs(cover: string): string {
+  const { card, colors, art, typography } = PLAYER_STYLE;
 
   return `<defs>
-    <linearGradient id="cardGlass" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/>
-      <stop offset="42%" stop-color="#0a0710" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.2"/>
-    </linearGradient>
-    <linearGradient id="edgeLight" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
-      <stop offset="36%" stop-color="#ffffff" stop-opacity="0.08"/>
-      <stop offset="68%" stop-color="#ffffff" stop-opacity="0.035"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.22"/>
-    </linearGradient>
-    <linearGradient id="specular" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="46%" stop-color="#ffffff" stop-opacity="0.18"/>
-      <stop offset="56%" stop-color="#ffffff" stop-opacity="0.075"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="glassGlowTop" cx="16%" cy="12%" r="72%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
-      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.045"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glassGlowBottom" cx="88%" cy="90%" r="68%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09"/>
-      <stop offset="54%" stop-color="#ffffff" stop-opacity="0.03"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
+    ${renderGlassDefs(cover)}
     <linearGradient id="progressFill" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="${colors.progressFillStart}" stop-opacity="0.96"/>
       <stop offset="100%" stop-color="${colors.progressFillEnd}" stop-opacity="0.94"/>
     </linearGradient>
-    <filter id="softShadow" x="-16%" y="-24%" width="132%" height="152%">
-      <feDropShadow dx="0" dy="30" stdDeviation="34" flood-color="#000000" flood-opacity="0.45"/>
-      <feDropShadow dx="0" dy="2" stdDeviation="1" flood-color="#ffffff" flood-opacity="0.16"/>
-    </filter>
-    <filter id="surfaceBlur">
-      <feGaussianBlur stdDeviation="11"/>
-    </filter>
-    <filter id="liquidGlassDisplacement" x="-6%" y="-10%" width="112%" height="120%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="${svgGlass.turbulenceBaseFrequency}" numOctaves="${svgGlass.turbulenceOctaves}" seed="${svgGlass.turbulenceSeed}" result="liquidNoise"/>
-      <feDisplacementMap in="SourceGraphic" in2="liquidNoise" scale="${svgGlass.displacementScale}" xChannelSelector="R" yChannelSelector="G" result="refractedGlass"/>
-      <feColorMatrix in="refractedGlass" type="matrix" values="1.04 0 0 0 0  0 1.02 0 0 0  0 0 1.08 0 0  0 0 0 1 0"/>
-    </filter>
     <filter id="iconShadow" x="-30%" y="-30%" width="160%" height="160%">
       <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.18"/>
     </filter>
@@ -103,22 +64,9 @@ function renderDefs(): string {
       .title { font: ${typography.title.weight} ${typography.title.size}px ${typography.fontStack}; fill: ${colors.text}; letter-spacing: 0; }
       .artist { font: ${typography.artist.weight} ${typography.artist.size}px ${typography.fontStack}; fill: ${colors.muted}; letter-spacing: 0; }
       .time { font: ${typography.time.weight} ${typography.time.size}px ${typography.fontStack}; fill: ${colors.text}; letter-spacing: 0; }
+      ${GLASS_CSS}
     </style>
   </defs>`;
-}
-
-function renderCardBackground(): string {
-  const { card } = PLAYER_STYLE;
-
-  return `<g filter="url(#liquidGlassDisplacement)">
-        <rect width="${card.width}" height="${card.height}" rx="${card.radius}" fill="url(#cardGlass)"/>
-        <rect x="-20" y="-22" width="${card.width + 40}" height="${card.height + 46}" fill="#ffffff" opacity=".045"/>
-        <rect width="${card.width}" height="${card.height}" rx="${card.radius}" fill="url(#glassGlowTop)" opacity=".9"/>
-        <rect width="${card.width}" height="${card.height}" rx="${card.radius}" fill="url(#glassGlowBottom)" opacity=".85"/>
-      </g>
-      <rect x="-20" y="58" width="${card.width + 40}" height="84" fill="url(#specular)" opacity=".44" transform="rotate(-22 ${card.width / 2} 100)"/>
-      <rect x="1" y="1" width="${card.width - 2}" height="${card.height - 2}" rx="${card.radius - 1}" fill="none" stroke="url(#edgeLight)" stroke-width="2"/>
-      <rect x="2.5" y="2.5" width="${card.width - 5}" height="${card.height - 5}" rx="${card.radius - 2.5}" fill="none" stroke="#ffffff" stroke-opacity=".09"/>`;
 }
 
 function renderArtwork(cover: string): string {
@@ -128,7 +76,8 @@ function renderArtwork(cover: string): string {
     return `<g clip-path="url(#coverClip)">
         ${renderFallbackCover()}
         <rect x="${art.x}" y="${art.y}" width="${art.size}" height="${art.size}" fill="#ffffff" opacity=".05"/>
-      </g>`;
+      </g>
+      ${renderArtworkRim()}`;
   }
 
   // YouTube's hqdefault.jpg is 480x360 (4:3). For 16:9 videos it places the
@@ -148,7 +97,14 @@ function renderArtwork(cover: string): string {
   return `<g clip-path="url(#coverClip)">
         <image href="${xmlAttr(cover)}" x="${imageX.toFixed(2)}" y="${imageY.toFixed(2)}" width="${renderedW.toFixed(2)}" height="${renderedH.toFixed(2)}" preserveAspectRatio="none"/>
         <rect x="${art.x}" y="${art.y}" width="${art.size}" height="${art.size}" fill="#ffffff" opacity=".05"/>
-      </g>`;
+      </g>
+      ${renderArtworkRim()}`;
+}
+
+function renderArtworkRim(): string {
+  const { art } = PLAYER_STYLE;
+
+  return `<rect x="${art.x}" y="${art.y}" width="${art.size}" height="${art.size}" rx="${art.radius}" fill="none" stroke="url(#edgeLight)" stroke-width="1.5"/>`;
 }
 
 function renderMetadata(text: SvgText): string {
@@ -183,17 +139,23 @@ function renderVisualizer(): string {
 
 function renderProgress(): string {
   const { progress } = PLAYER_STYLE;
+  const { knob } = progress;
+  const knobX = progress.x + progress.fillWidth - knob.width / 2;
+  const knobY = progress.y + (progress.height - knob.height) / 2;
 
   return `<text x="${progress.currentTimeX}" y="${progress.timeY}" class="time">${PLAYER_DEFAULTS.currentTime}</text>
       <rect x="${progress.x}" y="${progress.y}" width="${progress.width}" height="${progress.height}" rx="${progress.radius}" fill="#ffffff" opacity=".22"/>
       <rect x="${progress.x}" y="${progress.y}" width="${progress.fillWidth}" height="${progress.height}" rx="${progress.radius}" fill="url(#progressFill)"/>
+      <rect x="${knobX}" y="${knobY}" width="${knob.width}" height="${knob.height}" rx="${knob.height / 2}" fill="#ffffff" opacity=".5"/>
+      ${renderLens({ x: knobX, y: knobY, width: knob.width, height: knob.height, radius: knob.height / 2 })}
       <text x="${progress.remainingTimeX}" y="${progress.timeY}" class="time">${PLAYER_DEFAULTS.remainingTime}</text>`;
 }
 
 function renderControls(): string {
-  const { controls } = PLAYER_STYLE;
+  const { controls, lenses } = PLAYER_STYLE;
 
-  return `<g opacity=".98">
+  return `${lenses.map(renderLens).join("")}
+      <g opacity=".98">
         ${renderControlIcon("shuffle", controls.shuffle)}
         ${renderControlIcon("previous", controls.previous)}
         ${renderControlIcon("pause", controls.pause)}
@@ -235,14 +197,31 @@ function renderTitle(title: string): string {
       </g>`;
 }
 
+// Upper bounds for Inter at the title size. Guessing high only starts the
+// marquee early; guessing low cuts the end of the title off for good.
 function estimateTitleWidth(value: string): number {
-  return [...value].reduce((width, char) => {
-    if (/\s/.test(char)) return width + 13;
-    if (/[ilI.,'|!]/.test(char)) return width + 11;
-    if (/[mwMW@#%&]/.test(char)) return width + 34;
-    if (char.charCodeAt(0) > 255) return width + 42;
-    return width + 25;
-  }, 0);
+  return graphemes(value).reduce((width, char) => width + estimateCharWidth(char), 0);
+}
+
+function estimateCharWidth(char: string): number {
+  if (char.length > 1) return 60;
+  if (char.charCodeAt(0) > 126) return 48;
+  if (/[ilI.,'|!:;\s]/.test(char)) return 17;
+  if (/[mwMW@%]/.test(char)) return 47;
+  if (/[A-Z&#+=<>~]/.test(char)) return 36;
+  return 30;
+}
+
+function fitArtist(value: string): string {
+  const { title, artist } = PLAYER_STYLE.typography;
+  const scale = artist.size / title.size;
+  const fits = (text: string) => estimateTitleWidth(text) * scale <= artist.maxWidth;
+  const bounded = truncate(value, 28);
+  if (fits(bounded)) return bounded;
+
+  const chars = graphemes(value).slice(0, 28);
+  while (chars.length > 1 && !fits(`${chars.join("")}...`)) chars.pop();
+  return `${chars.join("").trimEnd()}...`;
 }
 
 function renderFallbackCover(): string {
@@ -255,17 +234,20 @@ function renderFallbackCover(): string {
         <path d="M42 56h164v168H42z" fill="#20170f" opacity=".18"/>`;
 }
 
+const MAX_INPUT_LENGTH = 240;
+const segmenter = new Intl.Segmenter();
+
+/** User-visible characters, so flags and joined emoji are never cut apart. */
+function graphemes(value: string): string[] {
+  return [...segmenter.segment(value)].map(({ segment }) => segment);
+}
+
+function clean(value?: string | null): string {
+  // Bounded in code units too: one grapheme can carry thousands of combining marks.
+  return stripXmlForbiddenChars((value ?? "").slice(0, MAX_INPUT_LENGTH)).trim();
+}
+
 function truncate(value: string, max: number): string {
-  return value.length > max ? `${value.slice(0, max - 1)}...` : value;
-}
-
-function xmlText(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
-}
-
-function xmlAttr(value: string): string {
-  return xmlText(value).replaceAll('"', "&quot;");
+  const chars = graphemes(value);
+  return chars.length > max ? `${chars.slice(0, max - 3).join("").trimEnd()}...` : value;
 }
