@@ -1,3 +1,5 @@
+import { stripXmlForbiddenChars } from "./text";
+
 const OEMBED_ENDPOINT = "https://www.youtube.com/oembed";
 const YOUTUBE_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
 
@@ -138,5 +140,7 @@ function fallbackMetadata(videoId: string): YouTubeMetadata {
 
 function cleanText(value: unknown): string {
   if (!value || typeof value !== "string") return "";
-  return value.replace(/\s+/g, " ").trim().slice(0, 120);
+  const clean = stripXmlForbiddenChars(value.replace(/\s+/g, " ")).trim().slice(0, 120);
+  // The cut can split an emoji in half; drop the leftover surrogate.
+  return stripXmlForbiddenChars(clean);
 }

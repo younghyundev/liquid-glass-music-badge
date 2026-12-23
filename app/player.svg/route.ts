@@ -38,7 +38,7 @@ async function fetchImageDataUri(url?: string | null) {
     if (!contentType.startsWith("image/")) return "";
 
     const data = await response.arrayBuffer();
-    if (data.byteLength > 2_000_000) return "";
+    if (data.byteLength === 0 || data.byteLength > 2_000_000) return "";
 
     return `data:${contentType};base64,${Buffer.from(data).toString("base64")}`;
   } catch {
