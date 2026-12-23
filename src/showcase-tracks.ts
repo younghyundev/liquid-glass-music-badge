@@ -19,22 +19,22 @@ function youtubeShareUrl(videoId: string): string {
 
 export const SHOWCASE_TRACKS: ShowcaseTrack[] = [
   {
-    id: "birds",
-    label: "Indie pop",
+    id: "hiphop",
+    label: "K-hip-hop",
     videoId: "1JS5Td0MeNE",
     url: youtubeShareUrl("1JS5Td0MeNE"),
     thumbnail: youtubeThumbnail("1JS5Td0MeNE"),
-    title: "Birds of a Feather",
-    artist: "Billie Eilish",
+    title: "25 (Feat. YANGHONGWON)",
+    artist: "Kid Milli",
     accent: "#ffe0ba"
   },
   {
     id: "lofi",
     label: "Lo-fi study",
-    videoId: "jfKfPfyJRdk",
-    url: youtubeShareUrl("jfKfPfyJRdk"),
-    thumbnail: youtubeThumbnail("jfKfPfyJRdk"),
-    title: "lofi hip hop radio",
+    videoId: "lTRiuFIWV54",
+    url: youtubeShareUrl("lTRiuFIWV54"),
+    thumbnail: youtubeThumbnail("lTRiuFIWV54"),
+    title: "1 A.M Study Session",
     artist: "Lofi Girl",
     accent: "#b994ff"
   },
@@ -44,8 +44,8 @@ export const SHOWCASE_TRACKS: ShowcaseTrack[] = [
     videoId: "MV_3Dpw-BRY",
     url: youtubeShareUrl("MV_3Dpw-BRY"),
     thumbnail: youtubeThumbnail("MV_3Dpw-BRY"),
-    title: "Midnight Drive",
-    artist: "The Midnight",
+    title: "Nightcall",
+    artist: "Kavinsky",
     accent: "#9ec8ff"
   },
   {
@@ -54,8 +54,8 @@ export const SHOWCASE_TRACKS: ShowcaseTrack[] = [
     videoId: "Dx5qFachd3A",
     url: youtubeShareUrl("Dx5qFachd3A"),
     thumbnail: youtubeThumbnail("Dx5qFachd3A"),
-    title: "Blue in Green",
-    artist: "Miles Davis",
+    title: "Relaxing Jazz Piano Radio",
+    artist: "Cafe Music BGM channel",
     accent: "#ffd1f0"
   }
 ];
