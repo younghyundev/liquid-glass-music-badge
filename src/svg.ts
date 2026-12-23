@@ -65,6 +65,7 @@ function renderDefs(cover: string): string {
       .artist { font: ${typography.artist.weight} ${typography.artist.size}px ${typography.fontStack}; fill: ${colors.muted}; letter-spacing: 0; }
       .time { font: ${typography.time.weight} ${typography.time.size}px ${typography.fontStack}; fill: ${colors.text}; letter-spacing: 0; }
       ${GLASS_CSS}
+      ${MOTION_CSS}
     </style>
   </defs>`;
 }
@@ -107,26 +108,37 @@ function renderMetadata(text: SvgText): string {
       <text x="${typography.artist.x}" y="${typography.artist.y}" class="artist">${xmlText(text.artist)}</text>`;
 }
 
+// SMIL ignores media queries, so everything that moves is drawn twice and
+// viewers who prefer reduced motion get the still copy instead.
+const MOTION_CSS = `.still { display: none; }
+      @media (prefers-reduced-motion: reduce) { .moving { display: none; } .still { display: inline; } }`;
+
+function withStillCopy(moving: string, still: string): string {
+  return `<g class="moving">${moving}</g><g class="still">${still}</g>`;
+}
+
 function renderVisualizer(): string {
   const { visualizer } = PLAYER_STYLE;
-  const bars = visualizer.heights
-    .map((height, index) => {
-      const x = visualizer.x + index * (visualizer.barWidth + visualizer.gap);
-      const y = visualizer.y + (visualizer.height - height) / 2;
-      const centerY = visualizer.y + visualizer.height / 2;
-      const minHeight = Math.max(6, Math.round(height * 0.38));
-      const minY = centerY - minHeight / 2;
-      const duration = visualizer.durations[index];
-      const delay = visualizer.delays[index];
+  const bars = visualizer.heights.map((height, index) => {
+    const x = visualizer.x + index * (visualizer.barWidth + visualizer.gap);
+    const y = visualizer.y + (visualizer.height - height) / 2;
+    const centerY = visualizer.y + visualizer.height / 2;
+    const minHeight = Math.max(6, Math.round(height * 0.38));
+    const minY = centerY - minHeight / 2;
+    const duration = visualizer.durations[index];
+    const delay = visualizer.delays[index];
 
-      return `<rect x="${x}" y="${y}" width="${visualizer.barWidth}" height="${height}" rx="${visualizer.radius}" fill="#ffffff" opacity=".92">
-          <animate attributeName="height" values="${minHeight};${height};${Math.max(8, height * 0.72)};${height};${minHeight}" dur="${duration}s" begin="${delay}s" repeatCount="indefinite"/>
-          <animate attributeName="y" values="${minY};${y};${centerY - Math.max(8, height * 0.72) / 2};${y};${minY}" dur="${duration}s" begin="${delay}s" repeatCount="indefinite"/>
-        </rect>`;
-    })
-    .join("");
+    const bar = `<rect x="${x}" y="${y}" width="${visualizer.barWidth}" height="${height}" rx="${visualizer.radius}" fill="#ffffff" opacity=".92"`;
+    const moving = `${bar}>
+        <animate attributeName="height" values="${minHeight};${height};${Math.max(8, height * 0.72)};${height};${minHeight}" dur="${duration}s" begin="${delay}s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="${minY};${y};${centerY - Math.max(8, height * 0.72) / 2};${y};${minY}" dur="${duration}s" begin="${delay}s" repeatCount="indefinite"/>
+      </rect>`;
+    return { moving, still: `${bar}/>` };
+  });
 
-  return `<g aria-hidden="true">${bars}</g>`;
+  const moving = bars.map((bar) => bar.moving).join("");
+  const still = bars.map((bar) => bar.still).join("");
+  return `<g aria-hidden="true">${withStillCopy(moving, still)}</g>`;
 }
 
 function renderProgress(): string {
@@ -174,13 +186,13 @@ function renderTitle(title: string): string {
   const secondCopyX = x + loopDistance;
   const escaped = xmlText(title);
 
-  return `<g clip-path="url(#titleClip)">
-        <g>
+  const moving = `<g>
           <text x="${x}" y="${y}" class="title">${escaped}</text>
           <text x="${secondCopyX}" y="${y}" class="title">${escaped}</text>
           <animateTransform attributeName="transform" type="translate" from="0 0" to="-${loopDistance} 0" dur="${duration}s" begin="1.5s" repeatCount="indefinite"/>
-        </g>
-      </g>`;
+        </g>`;
+  const still = `<text x="${x}" y="${y}" class="title">${xmlText(shorten(title, clipWidth))}</text>`;
+  return `<g clip-path="url(#titleClip)">${withStillCopy(moving, still)}</g>`;
 }
 
 // Upper bounds for Inter at the title size. Guessing high only starts the
@@ -201,12 +213,15 @@ function estimateCharWidth(char: string): number {
 function fitArtist(value: string): string {
   const { title, artist } = PLAYER_STYLE.typography;
   const scale = artist.size / title.size;
-  const fits = (text: string) => estimateTitleWidth(text) * scale <= artist.maxWidth;
-  const bounded = truncate(value, 28);
-  if (fits(bounded)) return bounded;
+  return shorten(truncate(value, 28), artist.maxWidth / scale);
+}
 
-  const chars = graphemes(value).slice(0, 28);
-  while (chars.length > 1 && !fits(`${chars.join("")}...`)) chars.pop();
+/** Cuts text to a width measured at the title size. */
+function shorten(value: string, maxWidth: number): string {
+  if (estimateTitleWidth(value) <= maxWidth) return value;
+
+  const chars = graphemes(value.replace(/\.\.\.$/, ""));
+  while (chars.length > 1 && estimateTitleWidth(`${chars.join("")}...`) > maxWidth) chars.pop();
   return `${chars.join("").trimEnd()}...`;
 }
 
