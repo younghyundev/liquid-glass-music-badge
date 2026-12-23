@@ -13,20 +13,14 @@ test("renders animated visualizer in README SVG output", () => {
   assert.equal(svg.match(/<animate attributeName="height"/g)?.length, 5);
 });
 
-test("renders clean liquid glass filter primitives in README SVG output", () => {
-  const svg = renderPlayerSvg({
-    title: "Birds of a Feather",
-    artist: "Billie Eilish"
-  });
+test("renders one even glass surface without a separate band at the edge", () => {
+  const svg = renderPlayerSvg({ title: "Birds of a Feather", artist: "Billie Eilish" });
 
-  assert.match(svg, /id="liquidGlassDisplacement"/);
-  assert.match(svg, /<feTurbulence/);
-  assert.match(svg, /<feDisplacementMap/);
+  assert.match(svg, /filter="url\(#backdropBlur\)"/);
   assert.match(svg, /id="glassGlowTop"/);
   assert.match(svg, /id="glassGlowBottom"/);
-  assert.match(svg, /filter="url\(#liquidGlassDisplacement\)"/);
-  assert.doesNotMatch(svg, /<feSpecularLighting/);
-  assert.doesNotMatch(svg, /id="liquidGlassChromatic"/);
+  assert.match(svg, /stroke="url\(#edgeLight\)"/);
+  assert.doesNotMatch(svg, /rimMask|feDisplacementMap|<feTurbulence/);
 });
 
 // XML 1.0 forbids these even when escaped; one of them breaks the whole image.
@@ -73,7 +67,7 @@ test("paints a dark base under the glass so white text reads on light READMEs", 
   const base = svg.indexOf('id="cardBase"');
 
   assert.notEqual(base, -1);
-  assert.ok(base < svg.indexOf('filter="url(#liquidGlassDisplacement)"'));
+  assert.ok(base < svg.indexOf('filter="url(#backdropBlur)"'));
 });
 
 test("uses the cover as the glass backdrop without embedding it twice in the backdrop", () => {
@@ -82,7 +76,7 @@ test("uses the cover as the glass backdrop without embedding it twice in the bac
 
   // Once as the shared backdrop source, once as the album art.
   assert.equal(svg.split(cover).length - 1, 2);
-  assert.equal(svg.match(/<use href="#backdropSource"/g)?.length, 2);
+  assert.equal(svg.match(/<use href="#backdropSource"/g)?.length, 1);
 });
 
 test("resolves every internal reference and keeps ids unique", () => {

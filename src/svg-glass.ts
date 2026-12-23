@@ -3,11 +3,10 @@ import { xmlAttr } from "./text";
 
 // An SVG shown through <img> cannot see the page behind it, so the card brings
 // its own backdrop: the cover art, blurred. The glass then has something to
-// refract, and the badge looks the same on light and dark READMEs.
+// show through, and the badge looks the same on light and dark READMEs.
 
 export function renderGlassDefs(cover: string): string {
   const { card, svgGlass } = PLAYER_STYLE;
-  const { rimWidth } = svgGlass;
   const wide = `x="-80" y="-80" width="${card.width + 160}" height="${card.height + 160}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"`;
 
   return `<g id="backdropSource">${renderBackdropSource(cover)}</g>
@@ -15,21 +14,11 @@ export function renderGlassDefs(cover: string): string {
       <feGaussianBlur stdDeviation="${svgGlass.backdropBlur}"/>
       <feColorMatrix type="saturate" values="${svgGlass.backdropSaturation}"/>
     </filter>
-    <filter id="liquidGlassDisplacement" ${wide}>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="${svgGlass.rimBlur}" result="softBackdrop"/>
-      <feTurbulence type="fractalNoise" baseFrequency="${svgGlass.turbulenceBaseFrequency}" numOctaves="${svgGlass.turbulenceOctaves}" seed="${svgGlass.turbulenceSeed}" result="liquidNoise"/>
-      <feDisplacementMap in="softBackdrop" in2="liquidNoise" scale="${svgGlass.displacementScale}" xChannelSelector="R" yChannelSelector="G"/>
-      <feColorMatrix type="saturate" values="${svgGlass.rimSaturation}"/>
-    </filter>
-    <filter id="rimSoften" ${wide}><feGaussianBlur stdDeviation="${rimWidth / 8}"/></filter>
-    <mask id="rimMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${card.width}" height="${card.height}">
-      <rect width="${card.width}" height="${card.height}" rx="${card.radius}" fill="none" stroke="#ffffff" stroke-width="${rimWidth}" filter="url(#rimSoften)"/>
-    </mask>
     <linearGradient id="edgeLight" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
-      <stop offset="28%" stop-color="#ffffff" stop-opacity="0.2"/>
-      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.6"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="28%" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.3"/>
     </linearGradient>
     <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
@@ -58,16 +47,10 @@ export function renderCardGlass(): string {
   return `<rect id="cardBase" ${full} fill="${colors.cardBase}"/>
       <use href="#backdropSource" filter="url(#backdropBlur)"/>
       <rect ${full} fill="${colors.cardBase}" opacity="${svgGlass.scrimOpacity}"/>
-      <g mask="url(#rimMask)">
-        <g filter="url(#liquidGlassDisplacement)">
-          <use href="#backdropSource" transform="translate(${card.width} ${card.height}) scale(-1)"/>
-        </g>
-        <rect ${full} fill="${colors.cardBase}" opacity="${svgGlass.rimScrimOpacity}"/>
-      </g>
       <rect ${full} fill="url(#glassGlowTop)"/>
       <rect ${full} fill="url(#glassGlowBottom)"/>
       <g transform="skewX(-22)"><rect class="sheen" x="120" y="0" width="220" height="${card.height}" fill="url(#sheen)"/></g>
-      <rect x="1" y="1" width="${card.width - 2}" height="${card.height - 2}" rx="${card.radius - 1}" fill="none" stroke="url(#edgeLight)" stroke-width="2"/>`;
+      <rect x="0.75" y="0.75" width="${card.width - 1.5}" height="${card.height - 1.5}" rx="${card.radius - 0.75}" fill="none" stroke="url(#edgeLight)" stroke-width="1.5"/>`;
 }
 
 function renderBackdropSource(cover: string): string {
