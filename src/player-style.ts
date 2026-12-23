@@ -26,17 +26,9 @@ export const PLAYER_STYLE = {
     mode: "standard" as const
   },
   svgGlass: {
-    displacementScale: 90,
-    turbulenceBaseFrequency: "0.006 0.012",
-    turbulenceOctaves: 1,
-    turbulenceSeed: 12,
     backdropBlur: 34,
     backdropSaturation: 1.7,
-    scrimOpacity: 0.68,
-    rimWidth: 30,
-    rimBlur: 10,
-    rimSaturation: 1.8,
-    rimScrimOpacity: 0.34
+    scrimOpacity: 0.68
   },
   card: {
     width: 920,

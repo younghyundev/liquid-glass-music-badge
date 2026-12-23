@@ -1,4 +1,4 @@
-<img width="2400" height="800" alt="image" src="https://github.com/user-attachments/assets/c1a4adde-cb2f-49a0-aa1b-beac5c96af96" />
+<img width="2400" height="800" alt="Glass music icons floating around a large musical note" src="docs/readme-hero.webp" />
 
 # Liquid Glass Music Badge
 
