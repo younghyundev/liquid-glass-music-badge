@@ -1,0 +1,62 @@
+.hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 100dvh;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+/* Sinks the icons behind the copy so the text stays readable over them. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(min(560px, 78vw) 300px at 50% 34%, rgba(8, 6, 13, 0.78) 35%, transparent);
+  pointer-events: none;
+}
+
+.title {
+  max-width: 12ch;
+  margin: 0;
+  font-size: clamp(44px, 7.4vw, 100px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  text-shadow: 0 4px 40px rgba(8, 6, 13, 0.7);
+}
+
+.lede {
+  max-width: 44ch;
+  margin: 22px 0 28px;
+  color: rgba(247, 245, 255, 0.84);
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: balance;
+  text-shadow: 0 1px 16px rgba(8, 6, 13, 0.9);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.cardScene {
+  width: min(560px, 100%);
+  margin-top: 44px;
+  perspective: 1000px;
+}
+
+.card {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4.2% / 9%;
+  box-shadow: 0 36px 80px rgba(0, 0, 0, 0.5);
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+}

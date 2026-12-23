@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import BackgroundFX from "./BackgroundFX";
+import FlyingHero from "./FlyingHero";
 import GlassButton from "./GlassButton";
 import { SHOWCASE_TRACKS, buildPlayerSvgUrl, type ShowcaseTrack } from "../showcase-tracks";
 
@@ -44,14 +45,15 @@ export default function LandingExperience() {
 
     lenis.on("scroll", ScrollTrigger.update);
 
-    gsap.ticker.add((time) => {
+    const onTick = (time: number) => {
       lenis.raf(time * 1000);
-    });
+    };
+    gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      gsap.ticker.remove(onTick);
       lenis.destroy();
-      gsap.ticker.remove(lenis.raf as any);
     };
   }, []);
 
@@ -59,7 +61,7 @@ export default function LandingExperience() {
     <main className="lp-landing">
       <ProgressiveBlurTop />
       <BackgroundFX />
-      <Hero />
+      <FlyingHero />
       <MarqueeBand />
       <FeatureBand />
       <Showcase />
@@ -82,113 +84,6 @@ function ProgressiveBlurTop() {
       <span />
       <span />
     </div>
-  );
-}
-
-/* ========================================================================
-   Hero — GSAP timeline entrance
-   (gsap + staggered-word-reveal skills)
-   ======================================================================== */
-
-function Hero() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useLayoutEffect(() => {
-    if (prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-
-      // eyebrow
-      tl.fromTo(
-        ".lp-eyebrow",
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.6 },
-        0.1
-      );
-
-      // title lines — staggered reveal
-      tl.fromTo(
-        ".lp-titleLine",
-        { opacity: 0, y: 36 },
-        { opacity: 1, y: 0, duration: 0.7, stagger: 0.1 },
-        0.2
-      );
-
-      // subtitle
-      tl.fromTo(
-        ".lp-heroText",
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.65 },
-        0.55
-      );
-
-      // CTA buttons
-      tl.fromTo(
-        ".lp-heroActions",
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.6 },
-        0.7
-      );
-
-      // stats
-      tl.fromTo(
-        ".lp-stats > div",
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.05 },
-        0.85
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section ref={sectionRef} className="lp-hero lp-heroSolo" aria-labelledby="lp-hero-title">
-      <div className="lp-heroInner">
-        <p className="lp-eyebrow">
-          <span className="lp-pulseDot" aria-hidden="true" />
-          README music badge
-        </p>
-        <h1 id="lp-hero-title" className="lp-heroTitle">
-          <span className="lp-titleLine lp-titleLine-1">Liquid glass</span>
-          <span className="lp-titleLine lp-titleLine-2">music cards</span>
-          <span className="lp-titleLine lp-titleLine-3">for your profile.</span>
-        </h1>
-        <p className="lp-heroText">
-          Paste a YouTube link. Get a polished, animated SVG badge that works
-          inside a plain <code>&lt;img&gt;</code> tag. No JavaScript runtime,
-          no playback, no friction.
-        </p>
-        <div className="lp-heroActions">
-          <GlassButton href="/try" variant="primary" width={220} height={56} ariaLabel="Open the generator">
-            <span>Generate yours</span>
-            <ArrowIcon />
-          </GlassButton>
-          <GlassButton href="#showcase" variant="ghost" width={210} height={56} ariaLabel="See live examples">
-            See examples
-          </GlassButton>
-        </div>
-
-        <dl className="lp-stats" aria-label="Key facts">
-          <div>
-            <dt>Format</dt>
-            <dd>SVG</dd>
-          </div>
-          <div>
-            <dt>Render</dt>
-            <dd>&lt; 1 s</dd>
-          </div>
-          <div>
-            <dt>Size</dt>
-            <dd>920 × 424</dd>
-          </div>
-          <div>
-            <dt>Runtime</dt>
-            <dd>Edge</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
   );
 }
 
@@ -262,7 +157,7 @@ function FeatureBand() {
   }, []);
 
   return (
-    <section ref={ref} className="lp-featureBand" aria-label="Product highlights" style={{ opacity: 0 }}>
+    <section ref={ref} className="lp-featureBand" aria-label="Product highlights">
       <FeatureCard index="01" title="README safe">
         Served as <code>image/svg+xml</code>. Embed with a plain image tag — nothing else needed.
       </FeatureCard>
@@ -278,7 +173,7 @@ function FeatureBand() {
 
 function FeatureCard({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
   return (
-    <div className="lp-featureCard" style={{ opacity: 0 }}>
+    <div className="lp-featureCard">
       <span className="lp-featureIndex">{index}</span>
       <h2>{title}</h2>
       <p>{children}</p>
@@ -370,7 +265,7 @@ function Showcase() {
 
   return (
     <section ref={ref} id="showcase" className="lp-showcase" aria-labelledby="lp-showcase-title">
-      <header className="lp-showcaseHeader" style={{ opacity: 0 }}>
+      <header className="lp-showcaseHeader">
         <p className="lp-eyebrow">Live preview</p>
         <h2 id="lp-showcase-title">Pick a track. Watch the badge rerender.</h2>
         <p className="lp-showcaseLede">
@@ -389,7 +284,7 @@ function Showcase() {
         ))}
       </div>
 
-      <div className="lp-showcaseStage" style={{ ...accentVars, opacity: 0 }}>
+      <div className="lp-showcaseStage" style={accentVars}>
         <div className="lp-showcasePreview">
           <span className="lp-glow" aria-hidden="true" />
           <img
@@ -442,7 +337,7 @@ function ChipButton({
       role="tab"
       aria-selected={active}
       className={`lp-chip${active ? " is-active" : ""}`}
-      style={{ ...accentVars, opacity: 0 }}
+      style={accentVars}
       onClick={onSelect}
     >
       <span className="lp-chipDot" aria-hidden="true" />
@@ -511,13 +406,13 @@ function HowItWorks() {
 
   return (
     <section ref={ref} className="lp-steps" aria-labelledby="lp-steps-title">
-      <header className="lp-stepsHeader" style={{ opacity: 0 }}>
+      <header className="lp-stepsHeader">
         <p className="lp-eyebrow">How it works</p>
         <h2 id="lp-steps-title">Three steps to a polished badge.</h2>
       </header>
       <ol className="lp-stepsGrid">
         {steps.map((step, index) => (
-          <li key={step.title} className="lp-step" style={{ "--lp-step-index": index, opacity: 0 } as CSSProperties}>
+          <li key={step.title} className="lp-step" style={{ "--lp-step-index": index } as CSSProperties}>
             <span className="lp-stepNumber">Step {String(index + 1).padStart(2, "0")}</span>
             <h3>{step.title}</h3>
             <p>{step.body}</p>
@@ -556,7 +451,7 @@ function CtaBanner() {
   }, []);
 
   return (
-    <section ref={ref} className="lp-ctaBanner" aria-labelledby="lp-cta-title" style={{ opacity: 0 }}>
+    <section ref={ref} className="lp-ctaBanner" aria-labelledby="lp-cta-title">
       <h2 id="lp-cta-title">Ship your badge in under a minute.</h2>
       <p>Paste a link, copy the snippet, push to your README.</p>
       <GlassButton href="/try" variant="primary" width={240} height={58} ariaLabel="Open the generator">
