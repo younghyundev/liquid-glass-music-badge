@@ -77,16 +77,26 @@ export function stepIcon(state: IconState, target: Vec3, stiffness: number, seco
   };
 }
 
-/** Icons lean into their direction of travel, over a slow idle wobble. */
-export function iconTransform(icon: FlyingIcon, { position, velocity }: IconState, time: number): string {
-  const wobble = Math.sin(time * 0.8 + icon.phase * 2);
-  const rotateX = clamp(-velocity.y * 0.08, 38) + wobble * 9;
-  const rotateY = clamp(velocity.x * 0.08, 46) + Math.cos(time * 0.6 + icon.phase) * 16;
-  const rotateZ = clamp(velocity.x * 0.03, 20) + wobble * 5;
+/** Degrees. Icons lean into their direction of travel, over a slow idle turn. */
+export function iconRotation(icon: FlyingIcon, { velocity }: IconState, time: number): Vec3 {
+  const wobble = Math.sin(time * 0.6 + icon.phase * 2);
+
+  return {
+    x: clamp(-velocity.y * 0.08, 38) + wobble * 14,
+    y: clamp(velocity.x * 0.08, 46) + Math.cos(time * 0.45 + icon.phase) * 38,
+    z: clamp(velocity.x * 0.03, 20) + wobble * 6
+  };
+}
+
+/** The same pose as a CSS transform, for the flat images used without WebGL. */
+export function iconTransform(icon: FlyingIcon, state: IconState, time: number): string {
+  const { x, y, z } = state.position;
+  const rotation = iconRotation(icon, state, time);
 
   return (
-    `translate3d(${position.x.toFixed(1)}px, ${position.y.toFixed(1)}px, ${position.z.toFixed(1)}px) ` +
-    `rotateX(${rotateX.toFixed(1)}deg) rotateY(${rotateY.toFixed(1)}deg) rotateZ(${rotateZ.toFixed(1)}deg) scale(var(--icon-scale, 1))`
+    `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) ` +
+    `rotateX(${rotation.x.toFixed(1)}deg) rotateY(${rotation.y.toFixed(1)}deg) rotateZ(${rotation.z.toFixed(1)}deg) ` +
+    `scale(var(--icon-scale, 1))`
   );
 }
 
