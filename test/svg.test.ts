@@ -154,3 +154,12 @@ test("offers a still copy of everything that moves for reduced motion", () => {
 test("needs no still copy of a title that already fits", () => {
   assert.equal(stillCopies(renderPlayerSvg({ title: "Short", artist: "x" })).length, 1);
 });
+
+test("repaints the whole card at first when reduced motion stops the light", () => {
+  const svg = renderPlayerSvg({ title: "x", artist: "y" });
+
+  assert.match(svg, /reduce\) \{ \.sheen \{ animation: none; \} \.settle \{ animation: settle 4s linear; \} \}/);
+  assert.match(svg, /<rect class="settle" width="920" height="424"/);
+  const [, from, to] = svg.match(/@keyframes settle \{ from \{ opacity: ([\d.]+); \} to \{ opacity: ([\d.]+); \} \}/) ?? [];
+  assert.ok(from && to && from !== to, "the opacity has to change for Safari to repaint");
+});
