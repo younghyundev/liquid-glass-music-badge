@@ -100,8 +100,7 @@ export const PLAYER_STYLE = {
     fillWidth: 263,
     currentTimeX: 50,
     timeY: 285,
-    remainingTimeX: 796,
-    knob: { width: 46, height: 30 }
+    remainingTimeX: 796
   },
   controls: {
     shuffle: { x: 72, y: 334, width: 44, height: 34, tone: "quiet" },
@@ -110,11 +109,6 @@ export const PLAYER_STYLE = {
     next: { x: 583, y: 323, width: 58, height: 61, tone: "standard" },
     repeat: { x: 804, y: 334, width: 46, height: 34, tone: "quiet" }
   } satisfies Record<ControlName, ControlBox>,
-  lenses: [
-    { x: 54, y: 311, width: 80, height: 80, radius: 40 },
-    { x: 240, y: 307, width: 440, height: 88, radius: 44 },
-    { x: 787, y: 311, width: 80, height: 80, radius: 40 }
-  ],
   visualizer: {
     x: 802,
     y: 84,

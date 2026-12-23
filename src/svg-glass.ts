@@ -5,8 +5,6 @@ import { xmlAttr } from "./text";
 // its own backdrop: the cover art, blurred. The glass then has something to
 // refract, and the badge looks the same on light and dark READMEs.
 
-type GlassShape = { x: number; y: number; width: number; height: number; radius: number };
-
 export function renderGlassDefs(cover: string): string {
   const { card, svgGlass } = PLAYER_STYLE;
   const { rimWidth } = svgGlass;
@@ -32,11 +30,6 @@ export function renderGlassDefs(cover: string): string {
       <stop offset="28%" stop-color="#ffffff" stop-opacity="0.2"/>
       <stop offset="62%" stop-color="#ffffff" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.6"/>
-    </linearGradient>
-    <linearGradient id="lensFill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
-      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.07"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.13"/>
     </linearGradient>
     <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
@@ -75,16 +68,6 @@ export function renderCardGlass(): string {
       <rect ${full} fill="url(#glassGlowBottom)"/>
       <g transform="skewX(-22)"><rect class="sheen" x="120" y="0" width="220" height="${card.height}" fill="url(#sheen)"/></g>
       <rect x="1" y="1" width="${card.width - 2}" height="${card.height - 2}" rx="${card.radius - 1}" fill="none" stroke="url(#edgeLight)" stroke-width="2"/>`;
-}
-
-/** A raised piece of glass: lit top edge, clear middle, light pooling below. */
-export function renderLens({ x, y, width, height, radius }: GlassShape): string {
-  const box = `x="${x}" y="${y}" width="${width}" height="${height}" rx="${radius}"`;
-
-  return `<g class="lens">
-        <rect ${box} fill="url(#lensFill)"/>
-        <rect ${box} fill="none" stroke="url(#edgeLight)" stroke-width="1.5"/>
-      </g>`;
 }
 
 function renderBackdropSource(cover: string): string {
