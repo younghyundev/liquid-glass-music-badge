@@ -35,10 +35,16 @@ export function renderGlassDefs(cover: string): string {
     </radialGradient>`;
 }
 
-/** Drifting light, switched off for viewers who prefer reduced motion. */
+/**
+ * Drifting light, switched off for viewers who prefer reduced motion. Safari can
+ * paint the card before its embedded font and images are ready, and only a
+ * repaint fills them in. The light does that as it moves; without it, a change
+ * too faint to see repaints the whole card for the first few seconds.
+ */
 export const GLASS_CSS = `.sheen { animation: sheen 12s ease-in-out infinite alternate; }
       @keyframes sheen { from { transform: translateX(-120px); } to { transform: translateX(620px); } }
-      @media (prefers-reduced-motion: reduce) { .sheen { animation: none; } }`;
+      @media (prefers-reduced-motion: reduce) { .sheen { animation: none; } .settle { animation: settle 4s linear; } }
+      @keyframes settle { from { opacity: 0.96; } to { opacity: 1; } }`;
 
 export function renderCardGlass(): string {
   const { card, colors, svgGlass } = PLAYER_STYLE;
@@ -47,7 +53,7 @@ export function renderCardGlass(): string {
   return `<rect id="cardBase" ${full} fill="${colors.cardBase}"/>
       <use href="#backdropSource" filter="url(#backdropBlur)"/>
       <rect ${full} fill="${colors.cardBase}" opacity="${svgGlass.scrimOpacity}"/>
-      <rect ${full} fill="url(#glassGlowTop)"/>
+      <rect class="settle" ${full} fill="url(#glassGlowTop)"/>
       <rect ${full} fill="url(#glassGlowBottom)"/>
       <g transform="skewX(-22)"><rect class="sheen" x="120" y="0" width="220" height="${card.height}" fill="url(#sheen)"/></g>
       <rect x="0.75" y="0.75" width="${card.width - 1.5}" height="${card.height - 1.5}" rx="${card.radius - 0.75}" fill="none" stroke="url(#edgeLight)" stroke-width="1.5"/>`;

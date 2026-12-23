@@ -945,7 +945,7 @@ code {
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(320px, 420px) var(--player-width);
+  grid-template-columns: minmax(320px, 420px) minmax(0, var(--player-width));
   gap: 28px;
   align-items: start;
   justify-content: center;
@@ -971,6 +971,7 @@ code {
   display: grid;
   place-items: center;
   width: min(calc(100vw - 48px), var(--player-width));
+  max-width: 100%;
   aspect-ratio: 920 / 424;
   overflow: hidden;
 }
