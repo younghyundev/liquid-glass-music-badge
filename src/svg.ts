@@ -1,7 +1,7 @@
 import { CONTROL_ICON_DATA_URIS } from "./control-icons";
 import { INTER_LATIN_WOFF2_DATA_URI } from "./embedded-fonts";
 import { PLAYER_DEFAULTS, PLAYER_STYLE, type ControlBox, type ControlName } from "./player-style";
-import { GLASS_CSS, renderCardGlass, renderGlassDefs, renderLens } from "./svg-glass";
+import { GLASS_CSS, renderCardGlass, renderGlassDefs } from "./svg-glass";
 import { stripXmlForbiddenChars, xmlAttr, xmlText } from "./text";
 
 type PlayerSvgMetadata = {
@@ -76,8 +76,7 @@ function renderArtwork(cover: string): string {
     return `<g clip-path="url(#coverClip)">
         ${renderFallbackCover()}
         <rect x="${art.x}" y="${art.y}" width="${art.size}" height="${art.size}" fill="#ffffff" opacity=".05"/>
-      </g>
-      ${renderArtworkRim()}`;
+      </g>`;
   }
 
   // YouTube's hqdefault.jpg is 480x360 (4:3). For 16:9 videos it places the
@@ -97,14 +96,7 @@ function renderArtwork(cover: string): string {
   return `<g clip-path="url(#coverClip)">
         <image href="${xmlAttr(cover)}" x="${imageX.toFixed(2)}" y="${imageY.toFixed(2)}" width="${renderedW.toFixed(2)}" height="${renderedH.toFixed(2)}" preserveAspectRatio="none"/>
         <rect x="${art.x}" y="${art.y}" width="${art.size}" height="${art.size}" fill="#ffffff" opacity=".05"/>
-      </g>
-      ${renderArtworkRim()}`;
-}
-
-function renderArtworkRim(): string {
-  const { art } = PLAYER_STYLE;
-
-  return `<rect x="${art.x}" y="${art.y}" width="${art.size}" height="${art.size}" rx="${art.radius}" fill="none" stroke="url(#edgeLight)" stroke-width="1.5"/>`;
+      </g>`;
 }
 
 function renderMetadata(text: SvgText): string {
@@ -139,23 +131,17 @@ function renderVisualizer(): string {
 
 function renderProgress(): string {
   const { progress } = PLAYER_STYLE;
-  const { knob } = progress;
-  const knobX = progress.x + progress.fillWidth - knob.width / 2;
-  const knobY = progress.y + (progress.height - knob.height) / 2;
 
   return `<text x="${progress.currentTimeX}" y="${progress.timeY}" class="time">${PLAYER_DEFAULTS.currentTime}</text>
       <rect x="${progress.x}" y="${progress.y}" width="${progress.width}" height="${progress.height}" rx="${progress.radius}" fill="#ffffff" opacity=".22"/>
       <rect x="${progress.x}" y="${progress.y}" width="${progress.fillWidth}" height="${progress.height}" rx="${progress.radius}" fill="url(#progressFill)"/>
-      <rect x="${knobX}" y="${knobY}" width="${knob.width}" height="${knob.height}" rx="${knob.height / 2}" fill="#ffffff" opacity=".5"/>
-      ${renderLens({ x: knobX, y: knobY, width: knob.width, height: knob.height, radius: knob.height / 2 })}
       <text x="${progress.remainingTimeX}" y="${progress.timeY}" class="time">${PLAYER_DEFAULTS.remainingTime}</text>`;
 }
 
 function renderControls(): string {
-  const { controls, lenses } = PLAYER_STYLE;
+  const { controls } = PLAYER_STYLE;
 
-  return `${lenses.map(renderLens).join("")}
-      <g opacity=".98">
+  return `<g opacity=".98">
         ${renderControlIcon("shuffle", controls.shuffle)}
         ${renderControlIcon("previous", controls.previous)}
         ${renderControlIcon("pause", controls.pause)}

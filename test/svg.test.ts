@@ -133,3 +133,10 @@ test("bounds text built from stacked combining marks", () => {
   const artist = shownArtist(`a${"\u0301".repeat(5000)}`);
   assert.ok(artist.length <= 240);
 });
+
+test("draws the controls bare, without glass shapes behind them", () => {
+  const svg = renderPlayerSvg({ title: "x", artist: "y" });
+
+  assert.doesNotMatch(svg, /class="lens"/);
+  assert.equal(svg.match(/filter="url\(#iconShadow\)"/g)?.length, 5);
+});
