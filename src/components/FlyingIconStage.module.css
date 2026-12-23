@@ -15,8 +15,21 @@
   pointer-events: none;
 }
 
-.stage[data-ready] .sky {
+.stage[data-icons] .sky {
   opacity: 1;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The flat images only stand in when WebGL is unavailable. */
+.stage:not([data-icons="images"]) .icon,
+.stage[data-icons="images"] .canvas {
+  display: none;
 }
 
 .icon {

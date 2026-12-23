@@ -9,6 +9,8 @@ import {
   targetPosition,
   type IconState
 } from "../flying-icons";
+import type { IconMesh } from "../icon-models";
+import type { IconPainter } from "../icon-scene";
 import styles from "./FlyingIconStage.module.css";
 
 const IDLE_SPREAD = 1;
@@ -16,27 +18,76 @@ const FOLLOW_SPREAD = 0.46;
 const CARD_TILT_DEGREES = 14;
 const REST = { x: 0, y: 0, z: 0 };
 
+function buildModels(worker: Worker): Promise<IconMesh[]> {
+  return new Promise((resolve, reject) => {
+    worker.onmessage = (event: MessageEvent<IconMesh[]>) => resolve(event.data);
+    worker.onerror = () => reject(new Error("Could not build the 3D icons"));
+  });
+}
+
 /** Music icons that fly in 3D and chase the pointer behind `children`. */
 export default function FlyingIconStage({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const iconRefs = useRef<(HTMLImageElement | null)[]>([]);
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    const canvas = canvasRef.current;
+    if (!stage || !canvas) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let painter: IconPainter | null = null;
+    let cancelled = false;
     let stop = () => {};
     const restart = () => {
       stop();
       stop = reducedMotion.matches ? showStill() : fly();
     };
+    const start = (mode: "glass" | "images") => {
+      stage.dataset.icons = mode;
+      restart();
+    };
+    const useImages = () => {
+      painter?.dispose();
+      painter = null;
+      if (cancelled) return;
+      // Fetched only now: most visitors get the 3D models and never need them.
+      iconRefs.current.forEach((node, index) => {
+        if (node) node.src = `/icons3d/${FLYING_ICONS[index].name}.webp`;
+      });
+      start("images");
+    };
+    const resize = new ResizeObserver(() => painter?.resize(viewport()));
 
-    restart();
-    stage.dataset.ready = "true";
-    reducedMotion.addEventListener("change", restart);
+    // three.js is only for decoration, so it loads after the page is usable.
+    let worker: Worker | undefined;
+    const load = async () => {
+      worker = new Worker(new URL("../icon-models.worker.ts", import.meta.url), { type: "module" });
+      return Promise.all([import("../icon-scene"), buildModels(worker)]);
+    };
+    load()
+      .then(([{ createIconScene }, models]) => {
+        if (cancelled) return;
+        painter = createIconScene(canvas, models, useImages);
+        painter.resize(viewport());
+        resize.observe(stage);
+        start("glass");
+      })
+      .catch(useImages)
+      .finally(() => worker?.terminate());
+
+    const onMotionChange = () => {
+      if (stage.dataset.icons) restart();
+    };
+    reducedMotion.addEventListener("change", onMotionChange);
     return () => {
-      reducedMotion.removeEventListener("change", restart);
+      cancelled = true;
+      worker?.terminate();
+      reducedMotion.removeEventListener("change", onMotionChange);
+      resize.disconnect();
       stop();
+      painter?.dispose();
+      delete stage.dataset.icons;
     };
 
     function viewport() {
@@ -52,6 +103,7 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
     }
 
     function draw(states: IconState[], time: number) {
+      if (painter) return painter.draw(states, time);
       states.forEach((state, index) => {
         const node = iconRefs.current[index];
         if (!node) return;
@@ -67,7 +119,8 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
     }
 
     function showStill() {
-      const place = () =>
+      const place = () => {
+        painter?.resize(viewport());
         draw(
           FLYING_ICONS.map((icon) => ({
             position: targetPosition(icon, REST, IDLE_SPREAD, 0, viewport()),
@@ -75,10 +128,12 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
           })),
           0
         );
+      };
       place();
       tiltCard(0, 0);
-      window.addEventListener("resize", place);
-      return () => window.removeEventListener("resize", place);
+      const resized = new ResizeObserver(place);
+      resized.observe(stage!);
+      return () => resized.disconnect();
     }
 
     function fly() {
@@ -133,10 +188,12 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
       };
 
       let frame = 0;
+      let stopped = false;
       const visibility = new IntersectionObserver((entries) => {
         cancelAnimationFrame(frame);
         // A fast scroll can queue several entries; only the latest one is true now.
-        if (!entries[entries.length - 1].isIntersecting) return;
+        // disconnect() does not recall a callback that is already queued.
+        if (stopped || !entries[entries.length - 1].isIntersecting) return;
         last = performance.now();
         frame = requestAnimationFrame(tick);
       });
@@ -146,6 +203,7 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
       window.addEventListener("pointercancel", onLeave);
       document.documentElement.addEventListener("pointerleave", onLeave);
       return () => {
+        stopped = true;
         visibility.disconnect();
         cancelAnimationFrame(frame);
         window.removeEventListener("pointermove", onMove);
@@ -159,6 +217,7 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
   return (
     <div ref={stageRef} className={styles.stage}>
       <div className={styles.sky} style={{ perspective: `${PERSPECTIVE}px` }} aria-hidden="true">
+        <canvas ref={canvasRef} className={styles.canvas} />
         {FLYING_ICONS.map((icon, index) => (
           <img
             key={icon.name}
@@ -166,7 +225,6 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
               iconRefs.current[index] = node;
             }}
             className={styles.icon}
-            src={`/icons3d/${icon.name}.webp`}
             alt=""
             width={icon.size}
             height={icon.size}
