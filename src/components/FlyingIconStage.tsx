@@ -40,7 +40,7 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
     };
 
     function viewport() {
-      return { width: stage!.clientWidth, height: stage!.clientHeight };
+      return { width: stage!.clientWidth || 1, height: stage!.clientHeight || 1 };
     }
 
     // Measured every frame: scrolling moves the stage under a still pointer.
@@ -105,7 +105,8 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
       };
 
       const tick = (now: number) => {
-        const seconds = Math.min((now - last) / 1000, 1 / 30);
+        // A frame timestamp can predate the performance.now() taken on wake-up.
+        const seconds = Math.min(Math.max((now - last) / 1000, 0), 1 / 30);
         last = now;
         time += seconds;
 
