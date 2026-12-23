@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
   const query = metadataFromQuery(request.nextUrl.searchParams);
-  const remote = await fetchYouTubeMetadata(query.url);
+  const { temporary: _temporary, ...remote } = await fetchYouTubeMetadata(query.url);
 
   return Response.json({
     ...remote,
