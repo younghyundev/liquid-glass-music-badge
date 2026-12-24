@@ -1,7 +1,7 @@
 import { CONTROL_ICON_DATA_URIS } from "./control-icons";
 import { INTER_LATIN_WOFF2_DATA_URI } from "./embedded-fonts";
 import { PLAYER_DEFAULTS, PLAYER_STYLE, type ControlBox, type ControlName } from "./player-style";
-import { GLASS_CSS, renderCardGlass, renderGlassDefs } from "./svg-glass";
+import { COVER_SOURCE, GLASS_CSS, renderCardGlass, renderGlassDefs } from "./svg-glass";
 import { stripXmlForbiddenChars, xmlAttr, xmlText } from "./text";
 
 type PlayerSvgMetadata = {
@@ -80,22 +80,17 @@ function renderArtwork(cover: string): string {
       </g>`;
   }
 
-  // YouTube's hqdefault.jpg is 480x360 (4:3). For 16:9 videos it places the
-  // actual frame at y=45..315 with 45px black letterboxes top and bottom.
+  // The thumbnail is 4:3. For 16:9 videos it places the actual frame at y=45..315 with 45px black letterboxes top and bottom.
   // Scale the image so the 480x270 video band fills the square album slot and
   // the letterboxes fall outside the clip path.
-  const SOURCE_W = 480;
-  const SOURCE_H = 360;
   const LETTERBOX_TOP = 45;
   const VIDEO_HEIGHT = 270;
   const scale = art.size / VIDEO_HEIGHT;
-  const renderedW = SOURCE_W * scale;
-  const renderedH = SOURCE_H * scale;
-  const imageX = art.x - (renderedW - art.size) / 2;
+  const imageX = art.x - (COVER_SOURCE.width * scale - art.size) / 2;
   const imageY = art.y - LETTERBOX_TOP * scale;
 
   return `<g clip-path="url(#coverClip)">
-        <image href="${xmlAttr(cover)}" x="${imageX.toFixed(2)}" y="${imageY.toFixed(2)}" width="${renderedW.toFixed(2)}" height="${renderedH.toFixed(2)}" preserveAspectRatio="none"/>
+        <use href="#cover" transform="translate(${imageX.toFixed(2)} ${imageY.toFixed(2)}) scale(${scale.toFixed(4)})"/>
         <rect x="${art.x}" y="${art.y}" width="${art.size}" height="${art.size}" fill="#ffffff" opacity=".05"/>
       </g>`;
 }

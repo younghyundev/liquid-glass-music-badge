@@ -1,3 +1,5 @@
+import { badgePath } from "./badge-url";
+
 export type ShowcaseTrack = {
   id: string;
   label: string;
@@ -61,9 +63,5 @@ export const SHOWCASE_TRACKS: ShowcaseTrack[] = [
 ];
 
 export function buildPlayerSvgUrl(track: ShowcaseTrack): string {
-  const params = new URLSearchParams();
-  params.set("url", track.url);
-  params.set("title", track.title);
-  params.set("artist", track.artist);
-  return `/player.svg?${params.toString()}`;
+  return badgePath(track)!;
 }

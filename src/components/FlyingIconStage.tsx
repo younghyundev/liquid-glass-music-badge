@@ -129,9 +129,16 @@ export default function FlyingIconStage({ children }: { children: ReactNode }) {
           0
         );
       };
+      let drawn = viewport();
       place();
       tiltCard(0, 0);
-      const resized = new ResizeObserver(place);
+      // Observing reports the current size at once; that frame is already drawn.
+      const resized = new ResizeObserver(() => {
+        const { width, height } = viewport();
+        if (width === drawn.width && height === drawn.height) return;
+        drawn = { width, height };
+        place();
+      });
       resized.observe(stage!);
       return () => resized.disconnect();
     }

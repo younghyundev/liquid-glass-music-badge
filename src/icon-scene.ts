@@ -53,9 +53,13 @@ export function createIconScene(canvas: HTMLCanvasElement, models: IconMesh[], o
   scene.add(...meshes);
 
   canvas.addEventListener("webglcontextlost", onLost);
+  let size = { width: 0, height: 0 };
+  let placed = false;
 
   return {
     resize({ width, height }) {
+      if (width === size.width && height === size.height) return;
+      size = { width, height };
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = (2 * Math.atan(height / 2 / PERSPECTIVE)) / RADIANS;
@@ -63,7 +67,7 @@ export function createIconScene(canvas: HTMLCanvasElement, models: IconMesh[], o
       const fit = width <= SMALL_SCREEN ? SMALL_SCREEN_SCALE : 1;
       meshes.forEach((mesh, index) => mesh.scale.setScalar(FLYING_ICONS[index].size * fit));
       // Resizing clears the canvas, so repaint before the browser shows it.
-      renderer.render(scene, camera);
+      if (placed) renderer.render(scene, camera);
     },
     draw(states, time) {
       states.forEach((state, index) => {
@@ -72,6 +76,7 @@ export function createIconScene(canvas: HTMLCanvasElement, models: IconMesh[], o
         meshes[index].position.set(state.position.x, -state.position.y, state.position.z);
         meshes[index].rotation.set(-x * RADIANS, y * RADIANS, -z * RADIANS);
       });
+      placed = true;
       renderer.render(scene, camera);
     },
     dispose() {
