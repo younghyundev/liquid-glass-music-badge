@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CACHE_COMPLETE, CACHE_INCOMPLETE, createBadge } from "../src/badge";
 import { badgePath } from "../src/badge-url";
+import { SHOWCASE_TRACKS, buildPlayerSvgUrl } from "../src/showcase-tracks";
 
 const ID = "dQw4w9WgXcQ";
 const oembed = () => Response.json({ title: "Real Title", author_name: "Real Artist" });
@@ -82,8 +83,20 @@ test("skips the metadata lookup when title and artist are both given", async () 
 });
 
 test("builds a badge path only for YouTube videos", () => {
-  assert.equal(badgePath({ url: ` ${ID} `, title: "", artist: " " }), `/player.svg?url=${ID}`);
-  assert.equal(badgePath({ url: ID, title: "A & B", artist: "C" }), `/player.svg?url=${ID}&title=A+%26+B&artist=C`);
+  const link = encodeURIComponent(`https://youtu.be/${ID}`);
+  assert.equal(badgePath({ url: ` ${ID} `, title: "", artist: " " }), `/player.svg?url=${link}`);
+  assert.equal(badgePath({ url: ID, title: "A & B", artist: "C" }), `/player.svg?url=${link}&title=A+%26+B&artist=C`);
   assert.equal(badgePath({ url: "https://example.com/watch", title: "", artist: "" }), null);
   assert.equal(badgePath({ url: "", title: "", artist: "" }), null);
+});
+
+test("gives every form of a link the same badge path, so caches can share it", () => {
+  const paths = [`https://youtu.be/${ID}?si=abc`, `https://www.youtube.com/watch?v=${ID}&t=42`, `https://music.youtube.com/watch?v=${ID}`, ID].map(
+    (url) => badgePath({ url, title: "", artist: "" })
+  );
+  assert.equal(new Set(paths).size, 1);
+});
+
+test("showcases tracks through the same badge paths as the generator", () => {
+  for (const track of SHOWCASE_TRACKS) assert.equal(buildPlayerSvgUrl(track), badgePath(track));
 });

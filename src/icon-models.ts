@@ -5,7 +5,7 @@ import { box, carve, disc, ellipsoid, join, plate, ring, skin, tube, type Point2
 // are centred and their longest side is 1, so the scene sizes them all alike.
 
 /** A model as plain arrays, in FLYING_ICONS order, to pass between threads. */
-export type IconMesh = { position: Float32Array; normal: Float32Array; index: Uint32Array };
+export type IconMesh = { position: Float32Array; normal: Float32Array; index: Uint16Array | Uint32Array };
 
 const STEP = 1 / 72;
 const FINE_STEP = 1 / 96;

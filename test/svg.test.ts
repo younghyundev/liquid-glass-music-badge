@@ -70,12 +70,12 @@ test("paints a dark base under the glass so white text reads on light READMEs", 
   assert.ok(base < svg.indexOf('filter="url(#backdropBlur)"'));
 });
 
-test("uses the cover as the glass backdrop without embedding it twice in the backdrop", () => {
+test("embeds the cover once and shares it between the backdrop and the album art", () => {
   const cover = "data:image/jpeg;base64,AAAA";
   const svg = renderPlayerSvg({ title: "x", artist: "y", thumbnail: cover });
 
-  // Once as the shared backdrop source, once as the album art.
-  assert.equal(svg.split(cover).length - 1, 2);
+  assert.equal(svg.split(cover).length - 1, 1);
+  assert.equal(svg.match(/<use href="#cover"/g)?.length, 2);
   assert.equal(svg.match(/<use href="#backdropSource"/g)?.length, 1);
 });
 

@@ -7,7 +7,8 @@ const meshes: IconMesh[] = FLYING_ICONS.map(({ name }) => {
   return {
     position: model.getAttribute("position").array as Float32Array,
     normal: model.getAttribute("normal").array as Float32Array,
-    index: Uint32Array.from(model.getIndex()!.array)
+    // three.js picks 16-bit indices whenever the model is small enough for them.
+    index: model.getIndex()!.array as IconMesh["index"]
   };
 });
 

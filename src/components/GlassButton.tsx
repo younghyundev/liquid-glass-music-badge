@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import LiquidGlass from "liquid-glass-react";
 import type { CSSProperties, ReactNode } from "react";
+import LiquidGlass from "../vendor/liquid-glass";
 
 type GlassButtonProps = {
   children: ReactNode;
@@ -43,7 +43,6 @@ export default function GlassButton({
       saturation={130}
       aberrationIntensity={2}
       elasticity={0.3}
-      mode="standard"
       onClick={noop}
       style={{ position: "absolute", top: "50%", left: "50%" }}
     >

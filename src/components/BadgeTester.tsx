@@ -25,7 +25,7 @@ export default function BadgeTester() {
 
   const pending = badgePath(fields) !== path;
   const snippet = imgTag(path, origin);
-  // The extra parameter only gets past the browser cache; the badge ignores it.
+  // Asking again for the same badge has to get past the caches; the badge ignores this parameter.
   const previewSrc = refreshedAt ? `${path}&refresh=${refreshedAt}` : path;
 
   function edit(change: Partial<BadgeFields>) {
@@ -44,13 +44,16 @@ export default function BadgeTester() {
       return null;
     }
     setLinkError("");
-    setPath(next);
+    if (next !== path) {
+      setPath(next);
+      setRefreshedAt(0);
+    }
     return next;
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (applyFields()) setRefreshedAt(Date.now());
+    if (applyFields() === path) setRefreshedAt(Date.now());
   }
 
   async function copySnippet() {

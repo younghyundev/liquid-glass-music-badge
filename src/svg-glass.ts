@@ -1,6 +1,9 @@
 import { PLAYER_STYLE } from "./player-style";
 import { xmlAttr } from "./text";
 
+// YouTube's hqdefault.jpg is 480x360.
+export const COVER_SOURCE = { width: 480, height: 360 };
+
 // An SVG shown through <img> cannot see the page behind it, so the card brings
 // its own backdrop: the cover art, blurred. The glass then has something to
 // show through, and the badge looks the same on light and dark READMEs.
@@ -9,7 +12,7 @@ export function renderGlassDefs(cover: string): string {
   const { card, svgGlass } = PLAYER_STYLE;
   const wide = `x="-80" y="-80" width="${card.width + 160}" height="${card.height + 160}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"`;
 
-  return `<g id="backdropSource">${renderBackdropSource(cover)}</g>
+  return `${renderCoverSource(cover)}<g id="backdropSource">${renderBackdropSource(cover)}</g>
     <filter id="backdropBlur" ${wide}>
       <feGaussianBlur stdDeviation="${svgGlass.backdropBlur}"/>
       <feColorMatrix type="saturate" values="${svgGlass.backdropSaturation}"/>
@@ -59,6 +62,13 @@ export function renderCardGlass(): string {
       <rect x="0.75" y="0.75" width="${card.width - 1.5}" height="${card.height - 1.5}" rx="${card.radius - 0.75}" fill="none" stroke="url(#edgeLight)" stroke-width="1.5"/>`;
 }
 
+/** The cover is most of the file, so it is embedded once and drawn by reference. */
+function renderCoverSource(cover: string): string {
+  if (!cover) return "";
+  return `<image id="cover" href="${xmlAttr(cover)}" width="${COVER_SOURCE.width}" height="${COVER_SOURCE.height}" preserveAspectRatio="none"/>
+    `;
+}
+
 function renderBackdropSource(cover: string): string {
   const { card } = PLAYER_STYLE;
 
@@ -66,8 +76,9 @@ function renderBackdropSource(cover: string): string {
     // Wider than the card so the blur never pulls in transparent edges. The 4:3
     // thumbnail keeps its ratio; its letterbox bars land outside the card.
     const width = card.width + 160;
-    const height = width * 0.75;
-    return `<image href="${xmlAttr(cover)}" x="-80" y="${(card.height - height) / 2}" width="${width}" height="${height}" preserveAspectRatio="none"/>`;
+    const scale = width / COVER_SOURCE.width;
+    const y = (card.height - COVER_SOURCE.height * scale) / 2;
+    return `<use href="#cover" transform="translate(-80 ${y}) scale(${scale})"/>`;
   }
 
   return `<rect x="-80" y="-80" width="${card.width + 160}" height="${card.height + 160}" fill="#3a2a4d"/>
